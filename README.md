@@ -67,10 +67,10 @@ The picture address changes with the words, so the page does not keep the old dr
 <table>
 <tr>
 <td width="58%" valign="top">
-<img src="assets/profile/activity.svg?v=9346e067" alt="activity" width="100%">
+<img src="assets/profile/activity.svg?v=46c1496b" alt="activity" width="100%">
 </td>
 <td width="42%" valign="top">
-<img src="assets/profile/quote.svg?v=eb2bf1c8" alt="A quote that changes every day" width="100%">
+<img src="assets/profile/quote.svg?v=8bf6dca7" alt="A quote that changes every day" width="100%">
 </td>
 </tr>
 </table>
