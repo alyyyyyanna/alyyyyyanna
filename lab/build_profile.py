@@ -557,14 +557,17 @@ def drifting_stars(width: float, height: float, count: int, seed: int) -> str:
 def build_portrait_panel() -> str:
     width, height = 340, 300
     cx, cy, rx, ry = 170, 150, 88, 109
-    portrait = ROOT / "assets" / "portrait.png"
+    portrait = ROOT / "assets" / "storybook" / "star-portrait.png"
     photo = ""
     if portrait.exists():
         photo = f'''
         <clipPath id="portraitClip">
           <ellipse cx="{cx}" cy="{cy}" rx="{rx - 12}" ry="{ry - 14}"/>
         </clipPath>
-        <image href="{data_uri(portrait)}" x="{cx - rx + 6}" y="{cy - ry + 4}" width="{(rx - 6) * 2}" height="{(ry - 4) * 2}"
+        <filter id="starlight" color-interpolation-filters="sRGB">
+          <feColorMatrix values="3.5 0 0 0 -.03  2.4 1 0 0 -.03  1.6 0 1 0 -.02  0 0 0 1 0"/>
+        </filter>
+        <image filter="url(#starlight)" href="{data_uri(portrait)}" x="{cx - rx + 6}" y="{cy - ry + 4}" width="{(rx - 6) * 2}" height="{(ry - 4) * 2}"
           preserveAspectRatio="xMidYMid slice" clip-path="url(#portraitClip)"/>
         '''
     body = f'''
@@ -575,7 +578,7 @@ def build_portrait_panel() -> str:
     {photo}
     {portrait_frame(cx, cy, rx, ry)}
     '''
-    return panel(width, height, body, "Portrait", "The portrait at the top of the page.", True, False)
+    return panel(width, height, body, "Star portrait", "A portrait made of stars in a gold oval frame.", True, False)
 
 
 def build_words_panel(profile: dict, script: Font, italic: Font) -> str:
@@ -721,11 +724,11 @@ def profile_text(profile: dict) -> str:
 
 def header_block(profile: dict) -> str:
     words = profile_text(profile)
-    portrait_version = stamp((ROOT / "assets/profile/header-portrait.svg").read_text(encoding="utf-8"))
+    portrait_version = stamp((ROOT / "assets/profile/star-portrait.svg").read_text(encoding="utf-8"))
     return f'''<table cellspacing="0" cellpadding="0">
 <tr>
 <td width="37%" align="center" valign="top">
-<img src="assets/profile/header-portrait.svg?v={portrait_version}" alt="Portrait of {xml(profile['name'])}" width="100%">
+<img src="assets/profile/star-portrait.svg?v={portrait_version}" alt="Star portrait of {xml(profile['name'])}" width="100%">
 {link_rows(profile)}
 </td>
 <td width="63%" valign="top">
@@ -1254,7 +1257,7 @@ def build_all(advance_counter: bool = False) -> None:
     stats = load_json(stats_path)
     stats = refresh_stats(stats, advance_counter=advance_counter)
     save(stats_path, json.dumps(stats, indent=2) + "\n")
-    save(ROOT / "assets" / "profile" / "header-portrait.svg", build_portrait_panel())
+    save(ROOT / "assets" / "profile" / "star-portrait.svg", build_portrait_panel())
     save(ROOT / "assets" / "profile" / "header-words.svg", build_words_panel(profile, script, italic))
     write_social_icons()
     write_link_labels(profile, serif)
