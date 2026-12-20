@@ -725,17 +725,12 @@ def profile_text(profile: dict) -> str:
 def header_block(profile: dict) -> str:
     words = profile_text(profile)
     portrait_version = stamp((ROOT / "assets/profile/star-portrait.svg").read_text(encoding="utf-8"))
-    return f'''<table cellspacing="0" cellpadding="0">
-<tr>
-<td width="37%" align="center" valign="top">
-<img src="assets/profile/star-portrait.svg?v={portrait_version}" alt="Star portrait of {xml(profile['name'])}" width="100%">
+    return f'''<p align="center">
+<img align="right" src="assets/profile/header-words.svg" alt="{xml(words)}" width="62%">
+<img src="assets/profile/star-portrait.svg?v={portrait_version}" alt="Star portrait of {xml(profile['name'])}" width="36%"><br>
 {link_rows(profile)}
-</td>
-<td width="63%" valign="top">
-<img src="assets/profile/header-words.svg" alt="{xml(words)}" width="100%">
-</td>
-</tr>
-</table>'''
+<br clear="all">
+</p>'''
 
 
 def build_tagline(profile: dict, script: Font, italic: Font) -> str:
@@ -1148,6 +1143,12 @@ def project_cards(projects: list[dict]) -> str:
     return "\n".join(cards)
 
 
+def footer_block(stats: dict, quote: str) -> str:
+    return f'''<p align="center">
+<img src="assets/profile/activity.svg?v={stamp(json.dumps([stats.get('github_contributions'), stats.get('github_streak'), stats.get('leetcode_solved'), activity_number(stats)], default=str))}" alt="activity" width="57%" align="top"><img src="assets/profile/quote.svg?v={stamp(quote)}" alt="A quote that changes every day" width="42%" align="top">
+</p>'''
+
+
 def write_readme(profile: dict, projects: list[dict], quote: str, stats: dict) -> None:
     cards = project_cards(projects)
     text = f'''<!--
@@ -1196,16 +1197,7 @@ The picture address changes with the words, so the page does not keep the old dr
 
 {cards}
 
-<table>
-<tr>
-<td width="58%" valign="top">
-<img src="assets/profile/activity.svg?v={stamp(json.dumps([stats.get('github_contributions'), stats.get('github_streak'), stats.get('leetcode_solved'), activity_number(stats)], default=str))}" alt="activity" width="100%">
-</td>
-<td width="42%" valign="top">
-<img src="assets/profile/quote.svg?v={stamp(quote)}" alt="A quote that changes every day" width="100%">
-</td>
-</tr>
-</table>
+{footer_block(stats, quote)}
 '''
     save(ROOT / "README.md", text)
 
@@ -1224,8 +1216,7 @@ def write_preview(profile: dict, projects: list[dict]) -> None:
     img[height="32"] {{ display: inline-block; width: auto; height: 32px; vertical-align: middle; }}
     a {{ color: #f7f1e6; text-decoration: none; }}
     .gap {{ height: 36px; }}
-    table {{ width: 100%; border-collapse: collapse; }}
-    td {{ vertical-align: top; padding: 0; }}
+    main > p:first-child {{ margin-top: 0; }}
   </style>
 </head>
 <body>
@@ -1236,12 +1227,7 @@ def write_preview(profile: dict, projects: list[dict]) -> None:
     <img src="assets/profile/stack-field.svg" alt="" width="100%">
     <img src="assets/profile/projects-label.svg" alt="" width="100%">
 {cards}
-    <table>
-      <tr>
-        <td width="58%"><img src="assets/profile/activity.svg" alt="" width="100%"></td>
-        <td width="42%"><img src="assets/profile/quote.svg" alt="" width="100%"></td>
-      </tr>
-    </table>
+    {footer_block(load_json(ROOT / "content" / "stats.json"), quote_for())}
   </main>
 </body>
 </html>

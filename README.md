@@ -26,19 +26,14 @@ Pushing a change in content/ redraws the pictures on GitHub.
 The picture address changes with the words, so the page does not keep the old drawing.
 -->
 
-<table cellspacing="0" cellpadding="0">
-<tr>
-<td width="37%" align="center" valign="top">
-<img src="assets/profile/star-portrait.svg?v=f7bec763" alt="Star portrait of Alyanna Marie Miñoza" width="100%">
+<p align="center">
+<img align="right" src="assets/profile/header-words.svg" alt="Alyanna Marie Miñoza. Second-year BS Computer Science student at UP Cebu. I'm a writer at heart and a curious learner who enjoys exploring new things. Outside of coding, I spend my time reading, writing, listening to music, watching movies, and doing crochet and other needlework. Someday, I hope to bring hardware and software together to make everyday life a little easier. Whenever growing up feels a little too complicated, I find myself returning to The Little Prince. Sometimes, seeing the world through the eyes of a child is all it takes to realize that things don't always have to be so complicated." width="62%">
+<img src="assets/profile/star-portrait.svg?v=f7bec763" alt="Star portrait of Alyanna Marie Miñoza" width="36%"><br>
 <a href="https://facebook.com/your-account"><img align="absmiddle" src="assets/profile/icons/facebook.svg" width="32" height="32" alt="Facebook"><img align="absmiddle" src="assets/profile/icons/facebook-label.svg" height="32" alt="Facebook"></a><br>
 <a href="https://github.com/alyyyyyanna"><img align="absmiddle" src="assets/profile/icons/github.svg" width="32" height="32" alt="GitHub"><img align="absmiddle" src="assets/profile/icons/github-label.svg" height="32" alt="Github"></a><br>
 <a href="www.linkedin.com/in/alyanna-miñoza-30818a345"><img align="absmiddle" src="assets/profile/icons/linkedin.svg" width="32" height="32" alt="LinkedIn"><img align="absmiddle" src="assets/profile/icons/linkedin-label.svg" height="32" alt="LinkedIn"></a>
-</td>
-<td width="63%" valign="top">
-<img src="assets/profile/header-words.svg" alt="Alyanna Marie Miñoza. Second-year BS Computer Science student at UP Cebu. I'm a writer at heart and a curious learner who enjoys exploring new things. Outside of coding, I spend my time reading, writing, listening to music, watching movies, and doing crochet and other needlework. Someday, I hope to bring hardware and software together to make everyday life a little easier. Whenever growing up feels a little too complicated, I find myself returning to The Little Prince. Sometimes, seeing the world through the eyes of a child is all it takes to realize that things don't always have to be so complicated." width="100%">
-</td>
-</tr>
-</table>
+<br clear="all">
+</p>
 
 <br>
 
@@ -67,13 +62,6 @@ The picture address changes with the words, so the page does not keep the old dr
   <a href="https://github.com/BigGaming321/fivenightsatyupi"><img src="assets/profile/cards/five-nights-at-yupi.svg" alt="Five Nights at Yupi A collaborative game project written in C++. I created visual assets for the game. C++, Game Art View on GitHub" width="100%"></a>
 </p>
 
-<table>
-<tr>
-<td width="58%" valign="top">
-<img src="assets/profile/activity.svg?v=bb6c3795" alt="activity" width="100%">
-</td>
-<td width="42%" valign="top">
-<img src="assets/profile/quote.svg?v=f9593421" alt="A quote that changes every day" width="100%">
-</td>
-</tr>
-</table>
+<p align="center">
+<img src="assets/profile/activity.svg?v=bb6c3795" alt="activity" width="57%" align="top"><img src="assets/profile/quote.svg?v=f9593421" alt="A quote that changes every day" width="42%" align="top">
+</p>
