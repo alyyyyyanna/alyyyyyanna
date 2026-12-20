@@ -35,9 +35,8 @@ CARD = "#1a1230"
 CARD_BAR = "#261848"
 MUTED = "#c9bfd2"
 DIM = "#8f86a0"
-YELLOW = "#f6c431"
 # GitHub's contribution levels, empty box first.
-CONTRIBUTION_LEVELS = ("#2a2344", "#0e4429", "#006d32", "#26a641", "#39d353")
+CONTRIBUTION_LEVELS = ("#29233d", "#745345", "#b67948", "#e5ab63", "#ffe4a8")
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 STAR = (
@@ -235,17 +234,24 @@ def document(width: float, height: float, defs: str, body: str, title: str, desc
 '''
 
 
+def illustration(name: str, x: float, y: float, size: float) -> str:
+    src = data_uri(ROOT / "assets" / "storybook" / f"{name}.png")
+    return f'<image href="{src}" x="{x}" y="{y}" width="{size}" height="{size}" preserveAspectRatio="xMidYMid meet"/>'
+
+
+def constellation(x: float, y: float, scale: float = 1) -> str:
+    points = [(0, 31), (28, 6), (66, 19), (88, 0), (113, 36), (145, 24)]
+    stars = "".join(
+        f'<path transform="translate({a} {b}) rotate({i * 16}) scale({0.52 if i % 3 else 0.32})" d="{STAR}" fill="#ffe2a5"/>'
+        for i, (a, b) in enumerate(points)
+    )
+    line = " ".join(f"{a},{b}" for a, b in points)
+    return (f'<g transform="translate({x} {y}) scale({scale})">'
+            f'<polyline points="{line}" stroke="#edca89" stroke-opacity=".6" fill="none" stroke-width=".9"/>{stars}</g>')
+
+
 def night(width: float, height: float) -> str:
-    return f'''
-    <radialGradient id="night" cx="50%" cy="28%" r="85%">
-      <stop offset="0%" stop-color="#2a2144"/>
-      <stop offset="48%" stop-color="#141024"/>
-      <stop offset="100%" stop-color="#090712"/>
-    </radialGradient>
-    <rect width="{width}" height="{height}" fill="url(#night)"/>
-    <ellipse cx="{width * 0.18}" cy="{height * 0.32}" rx="{width * 0.28}" ry="{height * 0.16}" fill="#7d6bb8" opacity="0.16"/>
-    <ellipse cx="{width * 0.78}" cy="{height * 0.72}" rx="{width * 0.3}" ry="{height * 0.16}" fill="#e7b4c4" opacity="0.1"/>
-    '''
+    return sky(width, height, width * .42)
 
 
 def star_field(width: float, height: float, count: int, seed: int, margin: float = 24) -> str:
@@ -297,7 +303,7 @@ def yellow_star(x: float, y: float, scale: float = 2.5) -> str:
     return (
         f'<g transform="translate({x},{y}) scale({scale})">'
         f'<g><animateTransform attributeName="transform" type="scale" values="1;1.08;1" dur="3.8s" repeatCount="indefinite"/>'
-        f'<path d="{STAR}" fill="{YELLOW}" stroke="#c48a12" stroke-width="0.45" stroke-linejoin="round"/>'
+        f'<path d="{STAR}" fill="#f3d295" stroke="#ad7040" stroke-width="0.45" stroke-linejoin="round"/>'
         f"</g></g>"
     )
 
@@ -469,33 +475,27 @@ def refresh_stats(stats: dict, advance_counter: bool = True) -> dict:
 
 
 def portrait_frame(cx: float, cy: float, rx: float, ry: float) -> str:
-    """A thin gold ring and the same diamond used on the rules below."""
-    diamonds = []
-    for angle in (0, math.pi / 2, math.pi, 3 * math.pi / 2):
-        fx = cx + (rx + 11) * math.cos(angle)
-        fy = cy + (ry + 11) * math.sin(angle)
-        diamonds.append(
-            f'<g transform="translate({fx:.1f},{fy:.1f}) scale(0.62)" fill="{GOLD}">'
-            f'<path d="M0 -6.5 L4.6 0 L0 6.5 L-4.6 0 Z"/></g>'
-        )
-    return f'''
-    <ellipse cx="{cx}" cy="{cy}" rx="{rx + 18}" ry="{ry + 18}" fill="none" stroke="{PURPLE}" stroke-width="1.15"
-      stroke-dasharray="1.5 7" opacity="0.8">
-      <animate attributeName="stroke-dashoffset" from="0" to="-40" dur="9s" repeatCount="indefinite"/>
-    </ellipse>
-    <ellipse id="orbit" cx="{cx}" cy="{cy}" rx="{rx + 18}" ry="{ry + 18}" fill="none"/>
-    <circle r="2.2" fill="#fff6d8">
-      <animateMotion dur="18s" repeatCount="indefinite">
-        <mpath href="#orbit"/>
-      </animateMotion>
-    </circle>
-    <ellipse cx="{cx}" cy="{cy}" rx="{rx + 4}" ry="{ry + 4}" fill="none" stroke="{PURPLE}" stroke-width="1.25" opacity="0.9"/>
-    <ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="none" stroke="{GOLD}" stroke-width="1.7">
-      <animate attributeName="stroke-opacity" values="0.65;1;0.65" dur="6s" repeatCount="indefinite"/>
-    </ellipse>
-    <ellipse cx="{cx}" cy="{cy}" rx="{rx - 7}" ry="{ry - 8}" fill="none" stroke="{CREAM}" stroke-width="0.7" opacity="0.45"/>
-    {''.join(diamonds)}
-    '''
+    return f"""
+    <linearGradient id="brass" x2=".7" y2="1">
+      <stop stop-color="#8a5530"/><stop offset=".24" stop-color="#ffe3a2"/>
+      <stop offset=".52" stop-color="#ac7142"/><stop offset=".78" stop-color="#f6ca85"/>
+      <stop offset="1" stop-color="#995d32"/>
+    </linearGradient>
+    <g transform="translate({cx} {cy})" fill="none" stroke="url(#brass)">
+      <ellipse rx="{rx-12}" ry="{ry-14}" stroke-width="5"/>
+      <ellipse rx="{rx-6}" ry="{ry-8}" stroke-width="1.4"/>
+      <ellipse rx="{rx-2}" ry="{ry-4}" stroke-width="2.5" stroke-dasharray=".6 5" stroke-linecap="round"/>
+      <ellipse rx="{rx+5}" ry="{ry+3}" stroke-width="1"/>
+      <ellipse rx="122" ry="103" transform="rotate(-28)" stroke-dasharray="4 6" stroke="#e7b974" opacity=".8"/>
+      <circle r="3" fill="#fff2c8" stroke="none" transform="rotate(-28)">
+        <animateMotion path="M122 0 A122 103 0 1 1 -122 0 A122 103 0 1 1 122 0" dur="25s" repeatCount="indefinite"/>
+      </circle>
+    </g>
+    {yellow_star(cx + 74, cy - 78, 1.6)}
+    {constellation(cx-146, cy-92, .48)}
+    {constellation(cx+76, cy+70, .44)}
+    {illustration("rose", cx-108, cy+28, 82)}
+    """
 
 
 def panel(width: float, height: float, body: str, title: str, desc: str, fade_left: bool, fade_right: bool) -> str:
@@ -538,8 +538,8 @@ def sky(width: float, height: float, glow_x: float) -> str:
     return f'''
     <rect width="{width}" height="{height}" fill="#090712"/>
     <radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="{glow_x}" cy="{height * 0.28:.1f}" r="{max(width, height) * 0.95:.1f}">
-      <stop offset="0%" stop-color="#2a2144"/>
-      <stop offset="48%" stop-color="#141024"/>
+      <stop offset="0%" stop-color="#2b2041"/>
+      <stop offset="48%" stop-color="#17142b"/>
       <stop offset="100%" stop-color="#090712"/>
     </radialGradient>
     <rect width="{width}" height="{height}" fill="url(#glow)"/>
@@ -556,7 +556,7 @@ def drifting_stars(width: float, height: float, count: int, seed: int) -> str:
 
 def build_portrait_panel() -> str:
     width, height = 340, 300
-    cx, cy, rx, ry = 176, 156, 68, 84
+    cx, cy, rx, ry = 170, 150, 88, 109
     portrait = ROOT / "assets" / "portrait.png"
     photo = ""
     if portrait.exists():
@@ -568,10 +568,10 @@ def build_portrait_panel() -> str:
           preserveAspectRatio="xMidYMid slice" clip-path="url(#portraitClip)"/>
         '''
     body = f'''
-    {sky(width, height, 460)}
+    {sky(width, height, 170)}
     {star_field(width, height, 16, 21, margin=18)}
     {drifting_stars(width, height, 5, 30)}
-    <ellipse cx="{cx}" cy="{cy}" rx="{rx + 36}" ry="{ry + 40}" fill="{PURPLE}" opacity="0.12"/>
+
     {photo}
     {portrait_frame(cx, cy, rx, ry)}
     '''
@@ -584,16 +584,25 @@ def build_words_panel(profile: dict, script: Font, italic: Font) -> str:
     name_size = 52
     while script.measure(name, name_size, tracking=-0.6) > 500 and name_size > 32:
         name_size -= 1
-    bio_size = 16
-    bio_lines = wrap(italic, profile["bio"], bio_size, 500)
-    while len(bio_lines) > 7 and bio_size > 13:
-        bio_size -= 0.4
-        bio_lines = wrap(italic, profile["bio"], bio_size, 500)
-    name_x, name_y = width / 2, 86
+    name_x, name_y = width / 2, 76
     name_width = script.measure(name, name_size, tracking=-0.6)
-    leading = bio_size + 6.5
-    rule_y = name_y + 22
-    bio_y = rule_y + 36
+    rule_y = name_y + 20
+    studies = profile.get("studies", "")
+    bio_size, leading = 20, 25
+    bio_lines = wrap(italic, profile["bio"], bio_size, 494)
+    bio_y = rule_y + (66 if studies else 40)
+    note = wrap(italic, profile.get("reflection", ""), 18, 333)
+    note_y = max(294, bio_y + len(bio_lines) * leading + 12)
+    height = max(height, note_y + max(130, len(note)*22 + 44))
+    scene = f"""
+    <g transform="translate(0 {height-426})">
+      <path d="M12 404 Q142 361 319 417" stroke="#dabc88" opacity=".65" fill="none"/>
+      {illustration("fox", 50, 276, 114)}
+      {illustration("moon", 483, 347, 65)}
+      {constellation(310, 387, .61)}
+    </g>
+    {draw_lines(italic, note, 185, note_y, 18, "#e7c7c4", 22)}
+    """
     twinkles = []
     for sx, sy, scale, begin in (
         (name_x - name_width / 2 - 16, name_y - 28, 0.42, 0.2),
@@ -609,19 +618,23 @@ def build_words_panel(profile: dict, script: Font, italic: Font) -> str:
         )
     body = f'''
     {sky(width, height, 120)}
-    {star_field(width, height, 14, 8, margin=20)}
-    {drifting_stars(width, height, 5, 14)}
+    <g transform="translate(0 {height-60})">
+      {star_field(width, 60, 12, 8, margin=10)}
+      {drifting_stars(width, 60, 3, 14)}
+    </g>
+    {scene}
     {''.join(twinkles)}
     {script.draw(name, name_x, name_y, name_size, CREAM, "middle", tracking=-0.6)[0]}
     {gold_rule(70, width - 70, rule_y)}
-    {draw_lines(italic, bio_lines, name_x, bio_y, bio_size, "#d9c6d0", leading, "middle")}
+    {italic.draw(studies, name_x, rule_y + 31, 20, GOLD, "middle")[0]}
+    {draw_lines(italic, bio_lines, name_x, bio_y, bio_size, "#f2dfcf", leading, "middle")}
     '''
     return panel(
         width,
         height,
-        body,
+        chr(10).join(line.rstrip() for line in body.splitlines()),
         name,
-        "The name and the lines under it. Edit them in content/profile.json.",
+        profile_text(profile),
         False,
         True,
     )
@@ -629,11 +642,13 @@ def build_words_panel(profile: dict, script: Font, italic: Font) -> str:
 
 def icon_badge(path: str) -> str:
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img">
-  <circle cx="32" cy="32" r="30" fill="#1a1230" stroke="{GOLD}" stroke-width="1.5"/>
-  <circle cx="32" cy="32" r="26.5" fill="none" stroke="{PURPLE}" stroke-width="1.1">
-    <animate attributeName="stroke-opacity" values="0.3;0.95;0.3" dur="4.8s" repeatCount="indefinite"/>
-  </circle>
-  <g transform="translate(17,17) scale(1.25)" fill="{CREAM}">
+  <radialGradient id="ink" cx="35%" cy="20%" r="80%">
+    <stop stop-color="#765439"/><stop offset="1" stop-color="#211733"/>
+  </radialGradient>
+  <circle cx="32" cy="32" r="26" fill="url(#ink)" stroke="#eaca8f" stroke-width="1.6"/>
+  <ellipse cx="32" cy="32" rx="31" ry="21" transform="rotate(-36 32 32)" stroke="#ebc68a" fill="none" stroke-dasharray="2 4"/>
+  <path d="{STAR}" fill="#fed88b" transform="translate(52 10) scale(.74)"/>
+  <g transform="translate(17,17) scale(1.25)" fill="#fff0ca">
     <path d="{path}"/>
   </g>
 </svg>
@@ -671,7 +686,7 @@ def label_svg(serif: Font, label: str) -> str:
     height = 32
     text = serif.draw(label, gap + 11, 22.5, size, CREAM, tracking=0.2)[0]
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{width:.0f}" height="{height}" viewBox="0 0 {width:.2f} {height}" role="img">
-  <rect x="{gap}" width="{pill:.2f}" height="{height}" rx="16" fill="#141024"/>
+
   {text}
 </svg>
 '''
@@ -697,8 +712,15 @@ def link_rows(profile: dict) -> str:
     return "<br>\n".join(rows)
 
 
+def profile_text(profile: dict) -> str:
+    return " ".join(part for part in (
+        profile["name"] + ".", profile.get("studies", "").rstrip(".") + "." if profile.get("studies") else "",
+        profile["bio"], profile.get("reflection", ""),
+    ) if part)
+
+
 def header_block(profile: dict) -> str:
-    words = f'{profile.get("name", "")}. {profile.get("bio", "")}'
+    words = profile_text(profile)
     return f'''<table cellspacing="0" cellpadding="0">
 <tr>
 <td width="37%" align="center" valign="top">
@@ -722,28 +744,13 @@ def build_tagline(profile: dict, script: Font, italic: Font) -> str:
     {star_field(width, height, 16, 3)}
     {script.draw(profile["tagline_line_1"], 48, 92, line_size, CREAM, tracking=-0.5)[0]}
     {script.draw(profile["tagline_line_2"], 48, 162, line_size + 4, CREAM, tracking=-0.5)[0]}
-    <path d="M500 64 H630" fill="none" stroke="{PURPLE}" stroke-width="2" stroke-linecap="round" stroke-dasharray="1.6 8">
-      <animate attributeName="stroke-dashoffset" from="0" to="-40" dur="3.4s" repeatCount="indefinite"/>
+    {illustration("book", 700, 18, 180)}
+    <path d="M385 95 C510 -5 601 146 649 77 C671 44 609 45 627 76 S697 118 744 96" stroke="#e2b879" stroke-width="1.5" fill="none" stroke-dasharray="4 7">
+      <animate attributeName="stroke-dashoffset" from="0" to="-44" dur="8s" repeatCount="indefinite"/>
     </path>
-    <rect x="626" y="58" width="12" height="12" rx="2" fill="#c4b6f0"/>
-    <path d="M638 64 H748" fill="none" stroke="{PURPLE}" stroke-width="2" stroke-linecap="round" stroke-dasharray="1.6 8">
-      <animate attributeName="stroke-dashoffset" from="0" to="-40" dur="3.4s" repeatCount="indefinite"/>
-    </path>
-    <rect x="744" y="59.5" width="9" height="9" rx="1.6" fill="{GOLD}"/>
-    <path d="M754 64 C792 64 804 34 820 28" fill="none" stroke="{PURPLE}" stroke-width="2" stroke-linecap="round" stroke-dasharray="1.6 8">
-      <animate attributeName="stroke-dashoffset" from="0" to="-40" dur="3.4s" repeatCount="indefinite"/>
-    </path>
-    <rect x="828" y="6" width="70" height="70" rx="16" fill="#241c44" stroke="{PURPLE}" stroke-width="2"/>
-    <g transform="translate(863,41)">
-      <circle r="13" fill="none" stroke="{GOLD}" stroke-width="1.5"/>
-      <ellipse rx="22" ry="7" fill="none" stroke="{PINK}" stroke-width="1.35" transform="rotate(-18)"/>
-      <g>
-        <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="9s" repeatCount="indefinite"/>
-        <circle cx="22" cy="0" r="2.5" fill="#fff6d8"/>
-      </g>
-    </g>
-    {italic.draw(profile["welcome_line_1"], 812, 118, 13, "#d9c6d0", "end")[0]}
-    {italic.draw(profile["welcome_line_2"], 812, 138, 13, "#d9c6d0", "end")[0]}
+    {constellation(473, 30, .7)}
+    {italic.draw(profile["welcome_line_1"], 687, 150, 18, "#eddbc2", "end")[0]}
+    {italic.draw(profile["welcome_line_2"], 687, 176, 21, GOLD, "end")[0]}
     '''
     return document(width, height, "", body, profile["tagline_line_1"] + " " + profile["tagline_line_2"], "The line under the scroll.")
 
@@ -779,9 +786,9 @@ def stack_label(path: Path) -> str:
 def build_stack(script: Font, serif: Font) -> str:
     icons = stack_icons()
     per_row = 6
-    size = 44
+    size = 36
     gap_x = 132
-    gap_y = 92
+    gap_y = 113
     rows = math.ceil(len(icons) / per_row) if icons else 0
     width = 920
     top = 96
@@ -802,8 +809,15 @@ def build_stack(script: Font, serif: Font) -> str:
         start_x = width / 2 - row_width / 2
         x = start_x + col * gap_x
         y = first_y + row * gap_y
-        placed.append(place_icon(path, index, x, y, size))
-        placed.append(serif.draw(stack_label(path), x, y + size / 2 + 15, 13, "#d9cbe0", "middle")[0])
+        angle = -22 if index % 2 == 0 else 22
+        placed.append(f"""
+        <g transform="translate({x} {y})">
+          <circle r="32" fill="url(#medallion)" stroke="#ddb683" stroke-width=".9"/>
+          <ellipse rx="43" ry="17" transform="rotate({angle})" stroke="#e0bf81" stroke-dasharray="2 5" fill="none" opacity=".7"/>
+          <path d="{STAR}" fill="#f7d694" transform="rotate({angle}) translate(42 0) scale(.45)"/>
+        </g>""")
+        placed.append(f'<g filter="url(#patina)">{place_icon(path, index, x, y, size)}</g>')
+        placed.append(serif.draw(stack_label(path), x, y + 54, 17, "#f3dfc5", "middle")[0])
     word = "stack"
     word_size = 34
     word_width = script.measure(word, word_size, tracking=-0.4)
@@ -820,51 +834,24 @@ def build_stack(script: Font, serif: Font) -> str:
     </g>'''
     body = f'''
     {night(width, height)}
+    <radialGradient id="medallion" cx="35%" cy="18%" r="86%">
+      <stop stop-color="#524058"/><stop offset="1" stop-color="#151124"/>
+    </radialGradient>
+    <filter id="patina" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values=".64"/>
+      <feColorMatrix values="1 0 0 0 .12  0 .96 0 0 .11  0 0 .88 0 .09  0 0 0 1 0"/>
+    </filter>
     {star_field(width, height, 42 + rows * 4, 5)}
     {drifting}
-    {yellow_star(left_star_x, top, 2.8)}
+    {yellow_star(left_star_x, top, 1.65)}
     {script.draw(word, left_word_x, top + word_drop, word_size, CREAM, tracking=-0.4)[0]}
     {gold_rule(left_word_x + word_width + 18, width - 36, top)}
-    {''.join(placed)}
+    {''.join(placed).strip()}
     {gold_rule(36, right_word_x - 18, bottom_rule)}
     {script.draw(word, right_word_x, bottom_rule + word_drop, word_size, CREAM, tracking=-0.4)[0]}
-    {yellow_star(right_star_x, bottom_rule, 2.8)}
+    {yellow_star(right_star_x, bottom_rule, 1.65)}
     '''
     return document(width, height, "", body, "stack", "A star field for stack icons. Drop files in assets/stacks and rebuild.")
-
-
-def rose(x: float, y: float, flip: bool = False) -> str:
-    turn = f"translate({x + 72},{y}) scale(-1,1)" if flip else f"translate({x},{y})"
-    return f'''
-    <g transform="{turn}">
-      <g>
-        <animateTransform attributeName="transform" type="rotate" values="-2.5 30 40; 2.5 30 40; -2.5 30 40" dur="6.5s" repeatCount="indefinite"/>
-        <path d="M34 86 C30 66 36 52 30 38" fill="none" stroke="#6b5344" stroke-width="3.2" stroke-linecap="round"/>
-        <path d="M32 64 C16 58 8 48 6 36 C22 44 28 54 32 62" fill="#3f6b52"/>
-        <path d="M34 72 C50 64 60 52 64 40 C50 50 42 60 34 70" fill="#2f5340"/>
-        <g transform="translate(30,36) scale(0.46)">
-          <g fill="#7a2434">
-            <path d="M0 10 C26-4 30-48 0-74 C-30-48 -26-4 0 10Z"/>
-            <path d="M0 10 C26-4 30-48 0-74 C-30-48 -26-4 0 10Z" transform="rotate(60)"/>
-            <path d="M0 10 C26-4 30-48 0-74 C-30-48 -26-4 0 10Z" transform="rotate(120)"/>
-          </g>
-          <g fill="#a33d4d">
-            <path d="M0 8 C20-2 24-38 0-58 C-24-38 -20-2 0 8Z" transform="rotate(30)"/>
-            <path d="M0 8 C20-2 24-38 0-58 C-24-38 -20-2 0 8Z" transform="rotate(90)"/>
-            <path d="M0 8 C20-2 24-38 0-58 C-24-38 -20-2 0 8Z" transform="rotate(150)"/>
-          </g>
-          <g fill="#d36a74">
-            <path d="M0 6 C14 0 16-26 0-40 C-16-26 -14 0 0 6Z" transform="rotate(10)"/>
-            <path d="M0 6 C14 0 16-26 0-40 C-16-26 -14 0 0 6Z" transform="rotate(70)"/>
-            <path d="M0 6 C14 0 16-26 0-40 C-16-26 -14 0 0 6Z" transform="rotate(130)"/>
-            <path d="M0 6 C14 0 16-26 0-40 C-16-26 -14 0 0 6Z" transform="rotate(190)"/>
-          </g>
-          <path d="M0 2 C8-6 6-16 0-18 C-6-16 -8-6 0 2 C4 8 8 10 0 14 C-8 10 -4 8 0 2Z" fill="#f3c4c6"/>
-          <circle r="5" fill="#f8e4dc"/>
-        </g>
-      </g>
-    </g>
-    '''
 
 
 def build_projects_label(script: Font) -> str:
@@ -884,9 +871,10 @@ def build_projects_label(script: Font) -> str:
     {night(width, height)}
     {star_field(width, height, 22, 9)}
     {drifting}
-    {rose(28, 28)}
-    {script.draw(word, 118, 108, size, CREAM, tracking=-0.4)[0]}
-    {rose(width - 150, 28, flip=True)}
+    {illustration("rose", 34, 20, 122)}
+    {script.draw(word, 170, 108, size, CREAM, tracking=-0.4)[0]}
+    {gold_rule(404, 735, 85)}
+    {constellation(758, 62, .8)}
     '''
     return document(width, height, "", body, "projects", "The projects label.")
 
@@ -900,7 +888,7 @@ def leet_bar(x: float, y: float, width: float, stats: dict) -> str:
     else:
         total = max((easy or 0) + (medium or 0) + (hard or 0), 1)
         parts = ((easy or 0) / total, (medium or 0) / total, (hard or 0) / total)
-    colors = ("#2db55d", "#ffc01e", "#ef4743")
+    colors = ("#99b798", "#eac083", "#c97e76")
     cursor = x
     shapes = []
     for fraction, color in zip(parts, colors):
@@ -917,80 +905,77 @@ def build_card(project: dict, serif: Font, italic: Font) -> str:
     description = project.get("description") or ""
     detail = project.get("detail") or ""
     tags = project.get("tags") or []
-    text_x = 210 if side == "left" else 36
-    text_width = 640 if side == "left" else 500
-    title_size = 28
-    while serif.measure(title, title_size) > text_width - (120 if badge else 0) and title_size > 18:
+    text_x = 214 if side == "left" else 54
+    text_width = 650
+    title_size = 34
+    while serif.measure(title, title_size) > text_width - 135 and title_size > 18:
         title_size -= 1
-    desc_lines = wrap(italic, description, 16, text_width)
-    detail_lines = wrap(italic, detail, 14, text_width) if detail else []
-    cursor_y = 96
-    desc_svg = draw_lines(italic, desc_lines, text_x, cursor_y, 16, MUTED, 22)
-    cursor_y += 22 * len(desc_lines) + 6
-    detail_svg = draw_lines(italic, detail_lines, text_x, cursor_y, 14, DIM, 20)
-    cursor_y += 20 * max(len(detail_lines), 1)
-    bar_y = max(168, cursor_y + 10)
+    desc_lines = wrap(serif, description, 21, text_width)
+    detail_lines = wrap(italic, detail, 19, text_width) if detail else []
+    desc_svg = draw_lines(serif, desc_lines, text_x, 92, 21, "#e2dbea", 25)
+    cursor_y = 92 + 25 * len(desc_lines) + 7
+    detail_svg = draw_lines(italic, detail_lines, text_x, cursor_y, 19, PINK, 23)
+    bar_y = max(175, cursor_y + 23 * len(detail_lines) + 4)
     card_h = bar_y + 46
     height = card_h + 20
     width = 920
     planet_size = 150
-    planet_x = 28 if side == "left" else 742
-    planet_y = 22
+    planet_x = 40 if side == "left" else 730
+    planet_y = (bar_y + 8 - planet_size) / 2
     glow_cx = planet_x + planet_size / 2
     glow_cy = planet_y + planet_size / 2
     badge_svg = ""
     if badge:
-        badge_size = 11
+        badge_size = 13
         badge_w = serif.measure(badge, badge_size, tracking=1.6) + 18
-        badge_x = (planet_x - badge_w - 18) if side == "right" else (width - 36 - badge_w)
+        badge_x = text_x + text_width - badge_w
         badge_svg = f'''
         <rect x="{badge_x}" y="36" width="{badge_w}" height="20" rx="10" fill="none" stroke="{PINK}" stroke-width="1"/>
         {serif.draw(badge, badge_x + 9, 50, badge_size, PINK, tracking=1.6)[0]}
         '''
     tag_svg = []
-    tag_cursor = 36
-    for tag in tags:
-        tag_svg.append(f'<g transform="translate({tag_cursor + 6},188) scale(0.55)"><path d="{STAR}" fill="{GOLD}"/></g>')
-        # y is replaced after bar_y is known
-        drawn, tag_width = serif.draw(tag, tag_cursor + 20, bar_y + 28, 14, GOLD)
-        tag_svg.append(drawn)
-        tag_cursor += 20 + tag_width + 18
-    # The star y above used a placeholder. Rebuild tags now that bar_y is final.
-    tag_svg = []
-    tag_cursor = 36
+    tag_cursor = 52
     for tag in tags:
         tag_svg.append(
             f'<g transform="translate({tag_cursor + 7},{bar_y + 24}) scale(0.62)">'
             f'<path d="{STAR}" fill="{GOLD}"/></g>'
         )
-        drawn, tag_width = serif.draw(tag, tag_cursor + 22, bar_y + 28, 15, GOLD)
+        drawn, tag_width = serif.draw(tag, tag_cursor + 22, bar_y + 29, 17, GOLD)
         tag_svg.append(drawn)
         tag_cursor += 22 + tag_width + 16
     image = ROOT / project["image"]
-    picture = inline_svg(image, project["id"].replace("-", "") + "p", planet_x, planet_y, planet_size, planet_size)
-    orbit = f'''
-    <g>
-      <animateTransform attributeName="transform" type="rotate" from="0 {glow_cx} {glow_cy}" to="360 {glow_cx} {glow_cy}" dur="16s" repeatCount="indefinite"/>
-      <ellipse cx="{glow_cx}" cy="{glow_cy}" rx="78" ry="30" fill="none" stroke="{GOLD}" stroke-width="1.1" stroke-dasharray="3 7" opacity="0.7" transform="rotate(-16 {glow_cx} {glow_cy})"/>
-      <circle cx="{glow_cx + 78}" cy="{glow_cy}" r="2.4" fill="#fff6d8"/>
+    if image.suffix.lower() == ".png":
+        picture = (
+            f'<image href="{data_uri(image)}" x="{planet_x}" y="{planet_y}" '
+            f'width="{planet_size}" height="{planet_size}" preserveAspectRatio="xMidYMid meet"/>'
+        )
+    else:
+        picture = inline_svg(image, project["id"].replace("-", "") + "p", planet_x, planet_y, planet_size, planet_size)
+    action = serif.draw(project["action"], 838, bar_y + 29, 18, CREAM, "end")[0]
+    # Standalone SVG scenes include their own orbit.
+    orbit = "" if image.suffix.lower() == ".svg" else f'''
+    <g transform="translate({glow_cx} {glow_cy + 22}) rotate(-14)">
+      <ellipse rx="78" ry="24" fill="none" stroke="{GOLD}" stroke-dasharray="2 7" opacity=".5"/>
+      <circle r="2" fill="#fff6d8">
+        <animateMotion path="M78 0 A78 24 0 1 1 -78 0 A78 24 0 1 1 78 0" dur="16s" repeatCount="indefinite"/>
+      </circle>
     </g>'''
     body = f'''
     <clipPath id="cardClip"><rect x="16" y="8" width="888" height="{card_h}" rx="22"/></clipPath>
     <g clip-path="url(#cardClip)">
       <rect x="16" y="8" width="888" height="{card_h}" fill="{CARD}"/>
       <rect x="16" y="{bar_y}" width="888" height="{card_h - (bar_y - 8)}" fill="{CARD_BAR}"/>
-      <circle cx="{glow_cx}" cy="{glow_cy}" r="54" fill="{PURPLE}" opacity="0.22">
-        <animate attributeName="opacity" values="0.1;0.32;0.1" dur="4.8s" repeatCount="indefinite"/>
-      </circle>
-      {picture}
       {orbit}
+      {picture}
     </g>
     <rect x="16" y="8" width="888" height="{card_h}" rx="22" fill="none" stroke="#f0d7a2" stroke-opacity="0.28" stroke-width="1.2"/>
-    {serif.draw(title, text_x, 64, title_size, CREAM)[0]}
+    {serif.draw(title, text_x, 59, title_size, CREAM)[0]}
     {badge_svg}
     {desc_svg}
     {detail_svg}
     {''.join(tag_svg)}
+    {action}
+    <path d="M850 {bar_y + 29} l10 -10 m-9 0 h9 v9" fill="none" stroke="{GOLD}" stroke-width="1.8"/>
     '''
     return document(
         width,
@@ -1008,7 +993,7 @@ def build_card(project: dict, serif: Font, italic: Font) -> str:
 def github_mark(x: float, y: float, size: float) -> str:
     return (
         f'<g transform="translate({x},{y}) scale({size / 24})">'
-        f'<circle cx="12" cy="12" r="12" fill="#f4f1ea"/>'
+        f'<circle cx="12" cy="12" r="12" fill="#ffe7bd"/>'
         f'<path d="{GITHUB_MARK}" fill="#16141f" transform="translate(2.6,2.6) scale(0.78)"/>'
         f"</g>"
     )
@@ -1017,7 +1002,7 @@ def github_mark(x: float, y: float, size: float) -> str:
 def leetcode_mark(x: float, y: float, size: float) -> str:
     return f'''
     <g transform="translate({x},{y}) scale({size / 36})">
-      <path d="M22 2 L8 16 L22 30" fill="none" stroke="#FFA116" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M22 2 L8 16 L22 30" fill="none" stroke="#efbc75" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M16 30 H32" fill="none" stroke="#b8b8b8" stroke-width="5" stroke-linecap="round"/>
     </g>'''
 
@@ -1025,33 +1010,12 @@ def leetcode_mark(x: float, y: float, size: float) -> str:
 def duo_mark(x: float, y: float, size: float) -> str:
     return f'''
     <g transform="translate({x},{y})">
-      <rect width="{size}" height="{size}" rx="{size * 0.22}" fill="#58cc02"/>
+      <rect width="{size}" height="{size}" rx="{size * 0.22}" fill="#708458"/>
       <circle cx="{size * 0.38}" cy="{size * 0.42}" r="{size * 0.16}" fill="#fff"/>
       <circle cx="{size * 0.66}" cy="{size * 0.42}" r="{size * 0.16}" fill="#fff"/>
       <circle cx="{size * 0.4}" cy="{size * 0.44}" r="{size * 0.06}" fill="#3c2a12"/>
       <circle cx="{size * 0.68}" cy="{size * 0.44}" r="{size * 0.06}" fill="#3c2a12"/>
       <path d="M{size * 0.42} {size * 0.62} L{size * 0.62} {size * 0.6} L{size * 0.5} {size * 0.74} Z" fill="#ffb100"/>
-    </g>'''
-
-
-def fox(x: float, y: float) -> str:
-    return f'''
-    <g transform="translate({x},{y})">
-      <g>
-        <animateTransform attributeName="transform" type="rotate" values="-3 42 48; 3 42 48; -3 42 48" dur="4.6s" repeatCount="indefinite"/>
-        <path d="M22 40 L6 6 L36 28 Z" fill="#e07a2f"/>
-        <path d="M24 34 L14 14 L32 28 Z" fill="#6a3820"/>
-        <path d="M62 40 L78 6 L48 28 Z" fill="#e07a2f"/>
-        <path d="M60 34 L70 14 L52 28 Z" fill="#6a3820"/>
-        <ellipse cx="42" cy="52" rx="30" ry="26" fill="#f0a04a"/>
-        <ellipse cx="42" cy="64" rx="16" ry="13" fill="#fff6ea"/>
-        <ellipse cx="31" cy="50" rx="3.4" ry="4.2" fill="#24160f"/>
-        <ellipse cx="53" cy="50" rx="3.4" ry="4.2" fill="#24160f"/>
-        <ellipse cx="32.2" cy="48.6" rx="1.1" ry="1.3" fill="#fff6ea"/>
-        <ellipse cx="54.2" cy="48.6" rx="1.1" ry="1.3" fill="#fff6ea"/>
-        <ellipse cx="42" cy="60" rx="3.6" ry="2.6" fill="#24160f"/>
-        <path d="M36 66 Q42 71 48 66" fill="none" stroke="#c45a28" stroke-width="1.3" stroke-linecap="round"/>
-      </g>
     </g>'''
 
 
@@ -1096,7 +1060,8 @@ def build_activity(stats: dict, script: Font, serif: Font, italic: Font) -> str:
     body = f'''
     {night(width, height)}
     {star_field(width, height, 18, 13, margin=16)}
-    {fox(4, 0)}
+    {illustration("fox", 12, 5, 108)}
+    {constellation(414, 47, .95)}
     {script.draw("activity", 128, 78, 42, CREAM, tracking=-0.3)[0]}
     {github_mark(24, 148, 40)}
     {italic.draw("contributions", 78, 162, 16, PINK)[0]}
@@ -1155,6 +1120,8 @@ def build_quote(text: str, script: Font) -> str:
     {night(width, height)}
     {star_field(width, height, 12, 17)}
     {quote_corners(width, height)}
+    {illustration("moon", 188, 24, 84)}
+    {constellation(159, 372)}
     {draw_lines(script, lines, width / 2, start, size, CREAM, size * 1.15, "middle", tracking=-0.3)}
     '''
     return document(width, height, "", body, text, "The quote for today.")
@@ -1164,31 +1131,35 @@ def stamp(value: str) -> str:
     return hashlib.sha1(value.encode("utf-8")).hexdigest()[:8]
 
 
-def write_readme(profile: dict, projects: list[dict], quote: str, stats: dict) -> None:
-    cards = "\n".join(
-        "\n".join(
-            [
-                "<p align=\"center\">",
-                f'  <img src="assets/profile/cards/{project["id"]}.svg" alt="{xml(project["title"])}" width="100%">',
-                "</p>",
-            ]
+def project_cards(projects: list[dict]) -> str:
+    cards = []
+    for project in projects:
+        alt = " ".join([project["title"], project["description"], project["detail"],
+                        ", ".join(project["tags"]), project["action"]])
+        cards.append(
+            f'<p align="center">\n  <a href="{xml(project["url"])}">'
+            f'<img src="assets/profile/cards/{xml(project["id"])}.svg" '
+            f'alt="{xml(alt)}" width="100%"></a>\n</p>'
         )
-        for project in projects
-    )
+    return "\n".join(cards)
+
+
+def write_readme(profile: dict, projects: list[dict], quote: str, stats: dict) -> None:
+    cards = project_cards(projects)
     text = f'''<!--
 The pictures are built from the files in content/.
 
 name and the lines under the name: content/profile.json
-  name and bio. They are drawn into assets/profile/header-words.svg only.
+  name, studies, bio, and reflection. They are drawn into assets/profile/header-words.svg only.
 account links under the portrait: content/profile.json, the links list
   label is the words beside the icon. url is where a click goes.
   Type the account there. The icon files in assets/profile/icons stay as they are.
   Facebook, GitHub, and LinkedIn are separate pictures, so a click opens url
   instead of opening the picture file.
 one project per object, in order: content/projects.json
-  image is a planet file already in assets/, or a new one
+  image is a PNG or SVG in assets/planets
   imageSide is "left" or "right"
-  badge is "PRIVATE" or ""
+  badge is PERSONAL or TEAM. url and action set the destination and link label.
   description, detail, and tags are the words on the card
 stack icons: drop an .svg or .png into assets/stacks, then rebuild.
   name them 01-something.svg, 02-something.svg to set the order
@@ -1236,9 +1207,7 @@ The picture address changes with the words, so the page does not keep the old dr
 
 
 def write_preview(profile: dict, projects: list[dict]) -> None:
-    cards = "\n".join(
-        f'    <img src="assets/profile/cards/{project["id"]}.svg" alt="" width="100%">' for project in projects
-    )
+    cards = project_cards(projects)
     html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>

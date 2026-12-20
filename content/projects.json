@@ -1,32 +1,67 @@
 [
   {
-    "id": "Olympus Mons",
-    "title": "Olympus Mons",
-    "image": "assets/planet-peak.svg",
+    "id": "gridora",
+    "title": "Gridora",
+    "url": "https://gridora-sudoku.vercel.app",
+    "action": "Play Gridora",
+    "image": "assets/planets/gridora-starlit.svg",
     "imageSide": "left",
-    "badge": "PUBLIC",
-    "description": "",
-    "detail": "Still exploring. No public link yet.",
-    "tags": ["HTML", "CSS", "JS"]
+    "badge": "PERSONAL",
+    "description": "Play six Sudoku variants, from Classic to Samurai. Save a board for later or print it as an A4 worksheet.",
+    "detail": "I built a puzzle generator that checks for a single solution.",
+    "tags": [
+      "TypeScript",
+      "JavaScript",
+      "HTML",
+      "CSS"
+    ]
   },
   {
-    "id": "grid9ora",
-    "title": "grid9ora",
-    "image": "assets/lantern-world.svg",
+    "id": "kanto-life",
+    "title": "Kanto Life",
+    "url": "https://github.com/ralphchr/Kanto-Life",
+    "action": "View on GitHub",
+    "image": "assets/planets/kanto-life-starlit.svg",
     "imageSide": "right",
-    "badge": "ON GOING",
-    "description": "",
-    "detail": "Still exploring. No public link yet.",
-    "tags": ["HTML", "CSS", "JS", "TS"]
+    "badge": "TEAM",
+    "description": "Spend Christmas break on a Filipino neighborhood street, collecting pogs and playing Patintero before curfew.",
+    "detail": "I built the Patintero minigame and tested its rules and rewards.",
+    "tags": [
+      "C++17",
+      "GDScript",
+      "Godot 4"
+    ]
   },
   {
-    "id": "Space Traveler",
-    "title": "Space Traveler",
-    "image": "assets/planet-route.svg",
+    "id": "teamyesh",
+    "title": "Pisonet From Hell",
+    "url": "https://github.com/Wardoooo/TeamYesh",
+    "action": "View on GitHub",
+    "image": "assets/planets/teamyesh-starlit.svg",
     "imageSide": "left",
-    "badge": "PRIVATE",
-    "description": "",
-    "detail": "Still exploring. No public link yet.",
-    "tags": ["HTML", "CSS", "JS"]
+    "badge": "TEAM",
+    "description": "A satirical Piso WiFi simulator by TeamYesh. Spend virtual pesos on internet time, then lose it to ads and CAPTCHAs.",
+    "detail": "I worked on the landing page, access portal and CAPTCHA challenges.",
+    "tags": [
+      "JavaScript",
+      "HTML",
+      "CSS",
+      "Chrome Extension"
+    ]
+  },
+  {
+    "id": "five-nights-at-yupi",
+    "title": "Five Nights at Yupi",
+    "url": "https://github.com/BigGaming321/fivenightsatyupi",
+    "action": "View on GitHub",
+    "image": "assets/planets/five-nights-at-yupi-starlit.svg",
+    "imageSide": "right",
+    "badge": "TEAM",
+    "description": "A collaborative game project written in C++.",
+    "detail": "I created visual assets for the game.",
+    "tags": [
+      "C++",
+      "Game Art"
+    ]
   }
 ]

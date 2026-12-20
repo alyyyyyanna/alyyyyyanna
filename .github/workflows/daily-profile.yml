@@ -6,6 +6,8 @@ on:
     paths:
       - "content/**"
       - "assets/stacks/**"
+      - "assets/planets/**"
+      - "assets/storybook/**"
       - "assets/portrait.png"
       - "lab/**"
   schedule:
