@@ -2,7 +2,7 @@
 The pictures are built from the files in content/.
 
 name and the lines under the name: content/profile.json
-  name, studies, bio, and reflection. They are drawn into assets/profile/header-words.svg only.
+  name, studies, bio, and reflection appear beside the portrait in profile-header.svg.
 account links under the portrait: content/profile.json, the links list
   label is the words beside the icon. url is where a click goes.
   Type the account there. The icon files in assets/profile/icons stay as they are.
@@ -26,16 +26,9 @@ Pushing a change in content/ redraws the pictures on GitHub.
 The picture address changes with the words, so the page does not keep the old drawing.
 -->
 
-<p align="center">
-<img align="right" src="assets/profile/header-words.svg" alt="Alyanna Marie Miñoza. Second-year BS Computer Science student at UP Cebu. I'm a writer at heart and a curious learner who enjoys exploring new things. Outside of coding, I spend my time reading, writing, listening to music, watching movies, and doing crochet and other needlework. Someday, I hope to bring hardware and software together to make everyday life a little easier. Whenever growing up feels a little too complicated, I find myself returning to The Little Prince. Sometimes, seeing the world through the eyes of a child is all it takes to realize that things don't always have to be so complicated." width="62%">
-<img src="assets/profile/star-portrait.svg?v=f7bec763" alt="Star portrait of Alyanna Marie Miñoza" width="36%"><br>
-<a href="https://facebook.com/your-account"><img align="absmiddle" src="assets/profile/icons/facebook.svg" width="32" height="32" alt="Facebook"><img align="absmiddle" src="assets/profile/icons/facebook-label.svg" height="32" alt="Facebook"></a><br>
-<a href="https://github.com/alyyyyyanna"><img align="absmiddle" src="assets/profile/icons/github.svg" width="32" height="32" alt="GitHub"><img align="absmiddle" src="assets/profile/icons/github-label.svg" height="32" alt="Github"></a><br>
-<a href="www.linkedin.com/in/alyanna-miñoza-30818a345"><img align="absmiddle" src="assets/profile/icons/linkedin.svg" width="32" height="32" alt="LinkedIn"><img align="absmiddle" src="assets/profile/icons/linkedin-label.svg" height="32" alt="LinkedIn"></a>
-<br clear="all">
+<p align="left">
+<img src="assets/profile/profile-header.svg?v=bbdc656c" alt="Alyanna Marie Miñoza. Second-year BS Computer Science student at UP Cebu. I'm a writer at heart and a curious learner who enjoys exploring new things. Outside of coding, I spend my time reading, writing, listening to music, watching movies, and doing crochet and other needlework. Someday, I hope to bring hardware and software together to make everyday life a little easier. Whenever growing up feels a little too complicated, I find myself returning to The Little Prince. Sometimes, seeing the world through the eyes of a child is all it takes to realize that things don't always have to be so complicated." align="top" width="100%"><a href="https://facebook.com/your-account"><img align="top" src="assets/profile/social-facebook.svg" width="13%" alt="Facebook"></a><a href="https://github.com/alyyyyyanna"><img align="top" src="assets/profile/social-github.svg" width="11%" alt="Github"></a><a href="www.linkedin.com/in/alyanna-miñoza-30818a345"><img align="top" src="assets/profile/social-linkedin.svg" width="13%" alt="LinkedIn"></a><img align="top" src="assets/profile/reflection.svg" alt="" width="63%">
 </p>
-
-<br>
 
 <p align="center">
   <img src="assets/profile/tagline.svg" alt="code that tells a story" width="100%">
@@ -63,5 +56,5 @@ The picture address changes with the words, so the page does not keep the old dr
 </p>
 
 <p align="center">
-<img src="assets/profile/activity.svg?v=bb6c3795" alt="activity" width="57%" align="top"><img src="assets/profile/quote.svg?v=f9593421" alt="A quote that changes every day" width="42%" align="top">
+<img src="assets/profile/profile-footer.svg?v=785bfa3f" alt="Activity and daily quote" width="100%">
 </p>

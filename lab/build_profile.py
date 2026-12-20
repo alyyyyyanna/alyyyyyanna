@@ -554,7 +554,7 @@ def drifting_stars(width: float, height: float, count: int, seed: int) -> str:
     </g>'''
 
 
-def build_portrait_panel() -> str:
+def build_portrait_panel(*, artwork_only: bool = False) -> str:
     width, height = 340, 300
     cx, cy, rx, ry = 170, 150, 88, 109
     portrait = ROOT / "assets" / "storybook" / "star-portrait.png"
@@ -571,17 +571,19 @@ def build_portrait_panel() -> str:
           preserveAspectRatio="xMidYMid slice" clip-path="url(#portraitClip)"/>
         '''
     body = f'''
-    {sky(width, height, 170)}
+    {"" if artwork_only else sky(width, height, 170)}
     {star_field(width, height, 16, 21, margin=18)}
     {drifting_stars(width, height, 5, 30)}
 
     {photo}
     {portrait_frame(cx, cy, rx, ry)}
     '''
+    if artwork_only:
+        return body
     return panel(width, height, body, "Star portrait", "A portrait made of stars in a gold oval frame.", True, False)
 
 
-def build_words_panel(profile: dict, script: Font, italic: Font) -> str:
+def build_words_panel(profile: dict, script: Font, italic: Font, *, combined: bool = False) -> str:
     width, height = 580, 426
     name = profile["name"]
     name_size = 52
@@ -594,17 +596,22 @@ def build_words_panel(profile: dict, script: Font, italic: Font) -> str:
     bio_size, leading = 20, 25
     bio_lines = wrap(italic, profile["bio"], bio_size, 494)
     bio_y = rule_y + (66 if studies else 40)
-    note = wrap(italic, profile.get("reflection", ""), 18, 333)
-    note_y = max(294, bio_y + len(bio_lines) * leading + 12)
-    height = max(height, note_y + max(130, len(note)*22 + 44))
+    note = wrap(italic, profile.get("reflection", ""), 18, 396 if combined else 333)
+    split = max(288, bio_y + len(bio_lines) * leading)
+    note_y = split + 21 if combined else max(294, bio_y + len(bio_lines) * leading + 12)
+    height = split + max(134, len(note)*22 + 49) if combined else max(height, note_y + max(130, len(note)*22 + 44))
     scene = f"""
+    <g transform="translate(0 {height-60})">
+      {star_field(width, 60, 12, 8, margin=10) if not combined else ""}
+      {drifting_stars(width, 60, 3, 14) if not combined else ""}
+    </g>
     <g transform="translate(0 {height-426})">
       <path d="M12 404 Q142 361 319 417" stroke="#dabc88" opacity=".65" fill="none"/>
-      {illustration("fox", 50, 276, 114)}
-      {illustration("moon", 483, 347, 65)}
+      {illustration("fox", 50, 302, 88) if combined else illustration("fox", 50, 276, 114)}
+      {illustration("moon", 486, 366, 44) if combined else illustration("moon", 483, 347, 65)}
       {constellation(310, 387, .61)}
     </g>
-    {draw_lines(italic, note, 185, note_y, 18, "#e7c7c4", 22)}
+    {draw_lines(italic, note, 145 if combined else 185, note_y, 18, "#e7c7c4", 22)}
     """
     twinkles = []
     for sx, sy, scale, begin in (
@@ -620,25 +627,50 @@ def build_words_panel(profile: dict, script: Font, italic: Font) -> str:
             f"</g></g>"
         )
     body = f'''
-    {sky(width, height, 120)}
-    <g transform="translate(0 {height-60})">
-      {star_field(width, 60, 12, 8, margin=10)}
-      {drifting_stars(width, 60, 3, 14)}
-    </g>
-    {scene}
+    {"" if combined else sky(width, height, 120)}
+    {"" if combined else scene}
     {''.join(twinkles)}
     {script.draw(name, name_x, name_y, name_size, CREAM, "middle", tracking=-0.6)[0]}
     {gold_rule(70, width - 70, rule_y)}
     {italic.draw(studies, name_x, rule_y + 31, 20, GOLD, "middle")[0]}
     {draw_lines(italic, bio_lines, name_x, bio_y, bio_size, "#f2dfcf", leading, "middle")}
     '''
+    if combined:
+        # One shared sky, with independent clickable slices below the portrait.
+        width += 340
+        folder = ROOT / "assets/profile"
+        def tile(x, y, w, h, art, title, overlay=""):
+            content = sky(width, height, 330) + art
+            svg = panel(width, height, content, title, title, True, True)
+            if overlay:
+                svg = svg.rsplit("</svg>", 1)[0] + overlay + "</svg>"
+            svg = svg.replace(f'width="{width}" height="{height}" viewBox="0 0 {width} {height}"',
+                              f'width="{w}" height="{h}" viewBox="{x} {y} {w} {h}"', 1)
+            return "\n".join(line.rstrip() for line in svg.splitlines()) + "\n"
+
+        x = 0
+        for item, percent in link_tiles(profile):
+            slug = link_slug(item["name"])
+            w = round(width * percent / 100, 2)
+            group = inline_svg(folder / "icons" / f"{slug}.svg", slug, 0, 0, 30, 30)
+            group += inline_svg(folder / "icons" / f"{slug}-label.svg", slug+"Label", 26, 0, w-28, 30)
+            links = f'<g transform="translate({x+12} {split+26}) scale(.92)">{group}</g>'
+            art = gold_rule(52, 288, height-36)
+            save(folder / f"social-{slug}.svg", tile(x, split, w, height-split, art, item["name"], links))
+            x = round(x+w, 2)
+        art = f'<g transform="translate(340 0)">{scene}</g>'
+        save(folder / "reflection.svg", tile(x, split, width-x, height-split, art, profile.get("reflection", "")))
+        art = (f'<g transform="translate(170 {split/2+5}) scale(1.06) translate(-170 -150)">'
+               + build_portrait_panel(artwork_only=True)
+               + f'</g><g transform="translate(340 0)">{body}</g>')
+        return tile(0, 0, width, split, art, name)
     return panel(
         width,
         height,
         chr(10).join(line.rstrip() for line in body.splitlines()),
         name,
         profile_text(profile),
-        False,
+        combined,
         True,
     )
 
@@ -702,17 +734,25 @@ def write_link_labels(profile: dict, serif: Font) -> None:
         save(folder / f"{link_slug(item['name'])}-label.svg", label_svg(serif, label))
 
 
+def link_tiles(profile: dict):
+    links = social_links(profile)
+    widths = [13, 11, 13] if len(links) == 3 else [
+        37 * (i + 1) // len(links) - 37 * i // len(links) for i in range(len(links))
+    ]
+    return zip(links, widths)
+
+
 def link_rows(profile: dict) -> str:
     rows = []
-    for item in social_links(profile):
+    for item, percent in link_tiles(profile):
         slug = link_slug(item["name"])
         url = (item.get("url") or "").strip() or "https://example.com/your-account"
-        label = item.get("label") or "[link]"
+        label = item.get("label") or item["name"]
         rows.append(
-            f'<a href="{xml(url)}"><img align="absmiddle" src="assets/profile/icons/{slug}.svg" width="32" height="32" alt="{xml(item["name"])}">'
-            f'<img align="absmiddle" src="assets/profile/icons/{slug}-label.svg" height="32" alt="{xml(label)}"></a>'
+            f'<a href="{xml(url)}"><img align="top" src="assets/profile/social-{slug}.svg" '
+            f'width="{percent}%" alt="{xml(label)}"></a>'
         )
-    return "<br>\n".join(rows)
+    return "".join(rows)
 
 
 def profile_text(profile: dict) -> str:
@@ -724,12 +764,9 @@ def profile_text(profile: dict) -> str:
 
 def header_block(profile: dict) -> str:
     words = profile_text(profile)
-    portrait_version = stamp((ROOT / "assets/profile/star-portrait.svg").read_text(encoding="utf-8"))
-    return f'''<p align="center">
-<img align="right" src="assets/profile/header-words.svg" alt="{xml(words)}" width="62%">
-<img src="assets/profile/star-portrait.svg?v={portrait_version}" alt="Star portrait of {xml(profile['name'])}" width="36%"><br>
-{link_rows(profile)}
-<br clear="all">
+    version = stamp((ROOT / "assets/profile/profile-header.svg").read_text(encoding="utf-8"))
+    return f'''<p align="left">
+<img src="assets/profile/profile-header.svg?v={version}" alt="{xml(words)}" align="top" width="100%">{link_rows(profile)}<img align="top" src="assets/profile/reflection.svg" alt="" width="63%">
 </p>'''
 
 
@@ -1143,9 +1180,18 @@ def project_cards(projects: list[dict]) -> str:
     return "\n".join(cards)
 
 
-def footer_block(stats: dict, quote: str) -> str:
+def build_footer() -> str:
+    folder = ROOT / "assets/profile"
+    activity = inline_svg(folder / "activity.svg", "activity", 0, 0, 620, 560)
+    quote = inline_svg(folder / "quote.svg", "quote", 620, 0, 460, 460)
+    return document(1080, 560, "", activity + quote, "Activity and daily quote",
+                    "Activity on the left and a daily quotation on the right.", fade=False)
+
+
+def footer_block() -> str:
+    version = stamp((ROOT / "assets/profile/profile-footer.svg").read_text(encoding="utf-8"))
     return f'''<p align="center">
-<img src="assets/profile/activity.svg?v={stamp(json.dumps([stats.get('github_contributions'), stats.get('github_streak'), stats.get('leetcode_solved'), activity_number(stats)], default=str))}" alt="activity" width="57%" align="top"><img src="assets/profile/quote.svg?v={stamp(quote)}" alt="A quote that changes every day" width="42%" align="top">
+<img src="assets/profile/profile-footer.svg?v={version}" alt="Activity and daily quote" width="100%">
 </p>'''
 
 
@@ -1155,7 +1201,7 @@ def write_readme(profile: dict, projects: list[dict], quote: str, stats: dict) -
 The pictures are built from the files in content/.
 
 name and the lines under the name: content/profile.json
-  name, studies, bio, and reflection. They are drawn into assets/profile/header-words.svg only.
+  name, studies, bio, and reflection appear beside the portrait in profile-header.svg.
 account links under the portrait: content/profile.json, the links list
   label is the words beside the icon. url is where a click goes.
   Type the account there. The icon files in assets/profile/icons stay as they are.
@@ -1181,8 +1227,6 @@ The picture address changes with the words, so the page does not keep the old dr
 
 {header_block(profile)}
 
-<br>
-
 <p align="center">
   <img src="assets/profile/tagline.svg" alt="code that tells a story" width="100%">
 </p>
@@ -1197,7 +1241,7 @@ The picture address changes with the words, so the page does not keep the old dr
 
 {cards}
 
-{footer_block(stats, quote)}
+{footer_block()}
 '''
     save(ROOT / "README.md", text)
 
@@ -1208,26 +1252,24 @@ def write_preview(profile: dict, projects: list[dict]) -> None:
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Profile preview</title>
   <style>
     body {{ margin: 0; background: #05040a; color: #f6efe4; font-family: Georgia, serif; }}
     main {{ width: min(920px, 100%); margin: 0 auto; padding: 28px 0 80px; }}
     img[width="100%"] {{ display: block; width: 100%; height: auto; }}
-    img[height="32"] {{ display: inline-block; width: auto; height: 32px; vertical-align: middle; }}
     a {{ color: #f7f1e6; text-decoration: none; }}
-    .gap {{ height: 36px; }}
     main > p:first-child {{ margin-top: 0; }}
   </style>
 </head>
 <body>
   <main>
     {header_block(profile)}
-    <div class="gap"></div>
     <img src="assets/profile/tagline.svg" alt="" width="100%">
     <img src="assets/profile/stack-field.svg" alt="" width="100%">
     <img src="assets/profile/projects-label.svg" alt="" width="100%">
 {cards}
-    {footer_block(load_json(ROOT / "content" / "stats.json"), quote_for())}
+    {footer_block()}
   </main>
 </body>
 </html>
@@ -1247,6 +1289,7 @@ def build_all(advance_counter: bool = False) -> None:
     save(ROOT / "assets" / "profile" / "header-words.svg", build_words_panel(profile, script, italic))
     write_social_icons()
     write_link_labels(profile, serif)
+    save(ROOT / "assets/profile/profile-header.svg", build_words_panel(profile, script, italic, combined=True))
     old_header = ROOT / "assets" / "profile" / "header.svg"
     if old_header.exists():
         old_header.unlink()
@@ -1258,6 +1301,7 @@ def build_all(advance_counter: bool = False) -> None:
     save(ROOT / "assets" / "profile" / "activity.svg", build_activity(stats, script, serif, italic))
     quote = quote_for()
     save(ROOT / "assets" / "profile" / "quote.svg", build_quote(quote, script))
+    save(ROOT / "assets/profile/profile-footer.svg", build_footer())
     write_readme(profile, projects, quote, stats)
     write_preview(profile, projects)
 
@@ -1274,7 +1318,10 @@ def refresh_daily() -> None:
     profile = load_json(ROOT / "content" / "profile.json")
     projects = load_json(ROOT / "content" / "projects.json")
     write_link_labels(profile, serif)
+    save(ROOT / "assets/profile/profile-header.svg", build_words_panel(profile, script, italic, combined=True))
+    save(ROOT / "assets/profile/profile-footer.svg", build_footer())
     write_readme(profile, projects, quote, stats)
+    write_preview(profile, projects)
 
 
 if __name__ == "__main__":
