@@ -721,10 +721,11 @@ def profile_text(profile: dict) -> str:
 
 def header_block(profile: dict) -> str:
     words = profile_text(profile)
+    portrait_version = stamp((ROOT / "assets/profile/header-portrait.svg").read_text(encoding="utf-8"))
     return f'''<table cellspacing="0" cellpadding="0">
 <tr>
 <td width="37%" align="center" valign="top">
-<img src="assets/profile/header-portrait.svg" alt="" width="100%">
+<img src="assets/profile/header-portrait.svg?v={portrait_version}" alt="Portrait of {xml(profile['name'])}" width="100%">
 {link_rows(profile)}
 </td>
 <td width="63%" valign="top">
