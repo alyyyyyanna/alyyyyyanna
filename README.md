@@ -56,5 +56,5 @@ The picture address changes with the words, so the page does not keep the old dr
 </p>
 
 <p align="center">
-<img src="assets/profile/profile-footer.svg?v=dab4c1fe" alt="Activity and daily quote" width="100%">
+<img src="assets/profile/profile-footer.svg?v=c4e8c816" alt="Activity and daily quote" width="100%">
 </p>
